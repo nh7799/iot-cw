@@ -3,10 +3,12 @@
 #define LORA_BAND 868E6
 
 // the xor key assigned
-char xorKey = 'E89';
+String xorKey = "E89";
 
 unsigned long now;
 bool ledState = false;
+
+String encryptedMessage;
 
 // initialisation of variables for the clock
 unsigned long prevMillis = 0;
@@ -18,12 +20,12 @@ int minutes = 30;
 int hours = 22;
 
 unsigned long ledStartMillis = 0;
-int ledInterval = 1000;
+int ledInterval = 100;
 
 void xorEncryptDecrypt(String& message) {
   // & is to ensure that the original variable is updated
   for (int i = 0; i < message.length(); i++) {
-    message[i] = message[i] ^ xorKey;
+    message[i] = message[i] ^ xorKey[i % xorKey.length()];
   }
 }
 
@@ -48,13 +50,23 @@ void loop() {
     // execute the below if a message is tranceived
     // set the led state to true
     ledState = true;
-    // set the led start timer to now(current millis) (set the start millis of led to now)
+    // set the led start timer to now(current millis) (set the start millis of
+    // led to now)
     ledStartMillis = now;
-    // get the timestamp using the generateTimestamp function which returns a string containing hours,minutes and seconds of the internal clock
+    // get the timestamp using the generateTimestamp function which returns a
+    // string containing hours,minutes and seconds of the internal clock
     String timestamp = generateTimestamp();
     Serial.print("\n\n");
     // print the received message including cyphertext, plaintext etc.
     Serial.println(timestamp + " | Intrusion packet received.");
+    Serial.println("\n========Encrypted message in HEX===========");
+    for (int i = 0; i < encryptedMessage.length(); i++) {
+      // print each encrypted char in HEX for the entire string
+      Serial.print((uint8_t)encryptedMessage[i], HEX);
+      // print a space between each hex digit
+      Serial.print(" ");
+    }
+    Serial.print("\n");
     Serial.print(receivedMessage);
     Serial.print("RSSI = ");
     // print the RSSI
@@ -64,11 +76,12 @@ void loop() {
     // print the SNR
     Serial.print(LoRa.packetSnr());
     Serial.println(" dB");
-    Serial.println("=================\n\n");
+    Serial.print("=================\n\n");
   }
   // repeatedly update the internal clock in the loop
   updateClock(now);
-  // make sure the led state is updated after a certain period to ensure it only remain on for a brief period.
+  // make sure the led state is updated after a certain period to ensure it only
+  // remain on for a brief period.
   manageLed(now);
 }
 
@@ -77,9 +90,11 @@ void initialiseHardware() {
   pinMode(LED_BUILTIN, OUTPUT);
   initialiseLoraWAN();
 }
-// a function to manage the state of the led to ensure it turns off after a brief period which will be called in the loop repeatedly
+// a function to manage the state of the led to ensure it turns off after a
+// brief period which will be called in the loop repeatedly
 void manageLed(unsigned long now) {
-  // turn on the led if a packet is tranceived and the timer with which it relies on to remain on has not yet expired
+  // turn on the led if a packet is tranceived and the timer with which it
+  // relies on to remain on has not yet expired
   if (ledState && (now - ledStartMillis < ledInterval)) {
     digitalWrite(LED_BUILTIN, HIGH);
   } else {
@@ -101,10 +116,13 @@ String tranceivePacket() {
       // append each char to the string
       receivedMessage += (char)LoRa.read();
     }
-    // encrypt the message received (modifies the original string - receivedMessage)
+    // encrypt the message received (modifies the original string -
+    // receivedMessage)
+    encryptedMessage = receivedMessage;  // save a copy of encrypted message
     xorEncryptDecrypt(receivedMessage);
   }
-  // return the message (if no packet has been tranceived then return the empty string)
+  // return the message (if no packet has been tranceived then return the empty
+  // string)
   return receivedMessage;
 }
 
@@ -140,7 +158,8 @@ void incrementTime() {
     }
   }
 }
-// a function to add leading zero to a number it has been given - int -> such as hours minuts or seconds and returns a string value
+// a function to add leading zero to a number it has been given - int -> such as
+// hours minuts or seconds and returns a string value
 String addLeadingZero(int value) {
   String returnStr = "";
   if (value < 10) {
@@ -150,7 +169,8 @@ String addLeadingZero(int value) {
   }
   return returnStr;
 }
-// generate the timestamp containing hours minutes and seconds. -> returns a string containing -> hours:minutes:seconds
+// generate the timestamp containing hours minutes and seconds. -> returns a
+// string containing -> hours:minutes:seconds
 String generateTimestamp() {
   String hrs = addLeadingZero(hours);
   String mins = addLeadingZero(minutes);

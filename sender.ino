@@ -19,13 +19,14 @@ int intrusionCounter = 0;
 #define defaultObjectDetectState LOW
 // setup the intruder debounce such that the intrusion does not cause repeated
 // readings -> millis
-#define intruderDebounceMillis 50
+#define intruderDebounceMillis 30
 int intrusionSensorState = 0;
 bool intruderDetected;
 // record the last intrusion millis
 unsigned long lastIntrusionMillis = 0;
 unsigned long now;
 static bool objectPresent = false;
+static bool prevSensorReading;
 
 // initialisation of variables for the clock
 unsigned long prevMillis = 0;
@@ -37,8 +38,8 @@ int hours = 22;
 void setup() {
   Serial.begin(9600);
   initilaiseHardware();
+  prevSensorReading = digitalRead(intruderSensePin);
 }
-
 void loop() {
   // run the internal timer
   now = millis();
@@ -87,23 +88,32 @@ boolean detectIntrusion() {
   // expires read the TCRT5000 sensor state
   intrusionSensorState = digitalRead(intruderSensePin);
   // if an object is detected
-  if (intrusionSensorState == defaultObjectDetectState) {
-    // set the variable to acknowledge the object that is actively present
-    if (objectPresent == false &&
-        ((now - lastIntrusionMillis) >= intruderDebounceMillis)) {
-      // if not a debounce then -> update the last intrusion millis with the
-      // current millis
-      objectPresent = true;
-      lastIntrusionMillis = now;
-      return true;
-    }
-
-  } else {
-    // update the variable to indicate that the object is no longer present
-    objectPresent = false;
-    return false;
+  if (prevSensorReading != intrusionSensorState) {
+    prevSensorReading =
+        intrusionSensorState;  // update the previous sensor reading to the
+                               // newest sensor reading
+    lastIntrusionMillis =
+        now;  // reset the timer everytime a state change occurs
   }
+  // check if the state remain unchanged for a fixed period to ensure it is
+  // stable enough to count as a actual reading than a sensor producing sudden
+  // fluctuations.
+  if ((now - lastIntrusionMillis >= intruderDebounceMillis)) {
+        if (intrusionSensorState == defaultObjectDetectState) {
+      // set the variable to acknowledge the object that is actively present
+      if (objectPresent == false) {
+        // if not a debounce then -> update the last intrusion millis with the
+        // current millis
+        objectPresent = true;
+        return true;
+      }
 
+    } else {
+      // update the variable to indicate that the object is no longer present
+      objectPresent = false;
+    }
+  }
+  return false;
 }
 
 // the function responsible for reading the temperature and humidity from the
