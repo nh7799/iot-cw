@@ -10,7 +10,7 @@ DHT dht(DHTPIN, DHTTYPE);
 
 // the approved band that is allowed to be used in EU for transmission
 #define LORA_BAND 868E6
-char xorKey = 'E89';
+String xorKey = "E89";
 // counts the total number of intrusions
 int intrusionCounter = 0;
 // initilaisation of TCRT5000 pin
@@ -19,12 +19,13 @@ int intrusionCounter = 0;
 #define defaultObjectDetectState LOW
 // setup the intruder debounce such that the intrusion does not cause repeated
 // readings -> millis
-#define intruderDebounceMillis 3000
+#define intruderDebounceMillis 50
 int intrusionSensorState = 0;
 bool intruderDetected;
 // record the last intrusion millis
 unsigned long lastIntrusionMillis = 0;
 unsigned long now;
+static bool objectPresent = false;
 
 // initialisation of variables for the clock
 unsigned long prevMillis = 0;
@@ -87,15 +88,22 @@ boolean detectIntrusion() {
   intrusionSensorState = digitalRead(intruderSensePin);
   // if an object is detected
   if (intrusionSensorState == defaultObjectDetectState) {
-    // first check if it is a debounce
-    if ((now - lastIntrusionMillis) >= intruderDebounceMillis) {
+    // set the variable to acknowledge the object that is actively present
+    if (objectPresent == false &&
+        ((now - lastIntrusionMillis) >= intruderDebounceMillis)) {
       // if not a debounce then -> update the last intrusion millis with the
       // current millis
+      objectPresent = true;
       lastIntrusionMillis = now;
       return true;
     }
+
+  } else {
+    // update the variable to indicate that the object is no longer present
+    objectPresent = false;
+    return false;
   }
-  return false;
+
 }
 
 // the function responsible for reading the temperature and humidity from the
@@ -167,7 +175,9 @@ void initialiseLoraWAN() {
 void xorEncryptDecrypt(String& message) {
   // & is to ensure that the original variable is updated
   for (int i = 0; i < message.length(); i++) {
-    message[i] = message[i] ^ xorKey;
+    // since the key is a string it must be cycled through the entire message
+    // char by char to encrypt
+    message[i] = message[i] ^ (xorKey[i % xorKey.length()]);
   }
 }
 
