@@ -48,18 +48,7 @@ void loop() {
       Serial.println(timestamp + " | No intrusion");
     }
   } else {
-    // the functionality for detecting replay attacks
-    // function responsible for extracting the total number of intrusions from
-    // the decrypted text the --> function returns an integer
-    int extractedIntrusions = (extractIntrusionCounter(receivedMessage));
-    // compare both internally managed counter and received counter to ensure
-    // the program only resoponds to an actual intrusion
-    // if a replay attack is detected then return and stop executing the rest of
-    // the program.
-    if (++receivedIntrusions != extractedIntrusions) {
-      Serial.println("replay attack detected, aborting!!!");
-      return;
-    }
+    
     // execute the below if a message is tranceived
     // set the led state to true
     ledState = true;
@@ -68,6 +57,20 @@ void loop() {
     ledStartMillis = now;
     // get the timestamp using the generateTimestamp function which returns a
     // string containing hours,minutes and seconds of the internal clock
+    // the functionality for detecting replay attacks
+    // function responsible for extracting the total number of intrusions from
+    // the decrypted text the --> function returns an integer
+    int extractedIntrusions = (extractIntrusionCounter(receivedMessage));
+    // compare both internally managed counter and received counter to ensure
+    // the program only resoponds to an actual intrusion
+    // if a replay attack is detected then return and stop executing the rest of
+    // the program.
+    if (extractedIntrusions < receivedIntrusions) {
+      Serial.println("replay attack detected, aborting!!!");
+    }
+    else{
+    receivedIntrusions++;
+    
     String timestamp = generateTimestamp();
     Serial.print("\n\n");
     // print the received message including cyphertext, plaintext etc.
@@ -90,6 +93,7 @@ void loop() {
     Serial.print(LoRa.packetSnr());
     Serial.println(" dB");
     Serial.print("=================\n\n");
+  }
   }
   // repeatedly update the internal clock in the loop
   updateClock(now);
