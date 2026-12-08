@@ -51,13 +51,13 @@ void loop() {
   // if intruder is detected in the clean room
   if (intruderDetected) {
     // update the intrusion counter
-    updateCounter();
     // retrieve the temperature and humidity from the dht22 sensor
     String dhtReading = readDHT22();
     // deconstruct the returned string to get the relavant readings
     int commaIndex = dhtReading.indexOf(",");
     String temperature = dhtReading.substring(0, commaIndex);
     String humidity = dhtReading.substring(commaIndex + 1);
+    updateCounter();
 
     // retrieve the timestamp
     String currentTime = generateTimestamp();
