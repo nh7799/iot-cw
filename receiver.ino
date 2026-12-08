@@ -33,7 +33,8 @@ void xorEncryptDecrypt(String& message) {
 void setup() {
   // Initialize hardware and communication here.
   Serial.begin(9600);
-  initialiseHardware();
+  pinMode(LED_BUILTIN, OUTPUT);
+  initialiseLoraWAN();
 }
 
 void loop() {
@@ -118,11 +119,6 @@ int extractIntrusionCounter(String receivedMessage) {
   return extractedInt.toInt();
 }
 
-// a function to initilaise the hardware
-void initialiseHardware() {
-  pinMode(LED_BUILTIN, OUTPUT);
-  initialiseLoraWAN();
-}
 // a function to manage the state of the led to ensure it turns off after a
 // brief period which will be called in the loop repeatedly
 void manageLed(unsigned long now) {
