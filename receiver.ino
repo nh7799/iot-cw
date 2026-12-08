@@ -21,6 +21,7 @@ int hours = 22;
 
 unsigned long ledStartMillis = 0;
 int ledInterval = 100;
+int receivedIntrusions = 0;
 
 void xorEncryptDecrypt(String& message) {
   // & is to ensure that the original variable is updated
@@ -47,6 +48,18 @@ void loop() {
       Serial.println(timestamp + " | No intrusion");
     }
   } else {
+    // the functionality for detecting replay attacks
+    // function responsible for extracting the total number of intrusions from
+    // the decrypted text the --> function returns an integer
+    int extractedIntrusions = (extractIntrusionCounter(receivedMessage));
+    // compare both internally managed counter and received counter to ensure
+    // the program only resoponds to an actual intrusion
+    // if a replay attack is detected then return and stop executing the rest of
+    // the program.
+    if (++receivedIntrusions != extractedIntrusions) {
+      Serial.println("replay attack detected, aborting!!!");
+      return;
+    }
     // execute the below if a message is tranceived
     // set the led state to true
     ledState = true;
@@ -83,6 +96,22 @@ void loop() {
   // make sure the led state is updated after a certain period to ensure it only
   // remain on for a brief period.
   manageLed(now);
+}
+
+int extractIntrusionCounter(String receivedMessage) {
+  // find the exact position of the Intrusions text
+  int intrusionIndexExtract = receivedMessage.indexOf("Intrusions:");
+  // extract the string that begins with intrusions and ends with the \n ->
+  // newline character
+  String extractedString = receivedMessage.substring(
+      intrusionIndexExtract,
+      receivedMessage.indexOf("\n", intrusionIndexExtract));
+  String extractedInt = extractedString.substring(extractedString.indexOf(" "));
+  // trim all the spaces
+  extractedInt.replace(" ", "");
+
+  // convert the string counter to a int
+  return extractedInt.toInt();
 }
 
 // a function to initilaise the hardware
