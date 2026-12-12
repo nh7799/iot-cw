@@ -65,10 +65,10 @@ void loop() {
     // the program only resoponds to an actual intrusion
     // if a replay attack is detected then return and stop executing the rest of
     // the program.
-if (extractedIntrusions <= receivedIntrusions) {
-  Serial.println("Replay attack detected, aborting!!!");
-} else {
-  receivedIntrusions = extractedIntrusions;
+  if (extractedIntrusions <= receivedIntrusions) {
+    Serial.println("Replay attack detected, aborting!!!");
+  } else {
+    receivedIntrusions = extractedIntrusions;
 
       String timestamp = generateTimestamp();
       Serial.print("\n\n");

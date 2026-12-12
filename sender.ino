@@ -132,7 +132,7 @@ String readDHT22() {
     String temp = String(temperature, 2);
     String humid = String(humidity, 2);
     resultString = temp + "," + humid;
-  } else {
+  } else {c 
     // if the temperature readings are not valid then return the following
     // format
     resultString = "ERROR,ERROR";
