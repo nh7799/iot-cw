@@ -99,7 +99,7 @@ boolean detectIntrusion() {
   // stable enough to count as a actual reading than a sensor producing sudden
   // fluctuations.
   if ((now - lastIntrusionMillis >= intruderDebounceMillis)) {
-        if (intrusionSensorState == defaultObjectDetectState) {
+    if (intrusionSensorState == defaultObjectDetectState) {
       // set the variable to acknowledge the object that is actively present
       if (objectPresent == false) {
         // if not a debounce then -> update the last intrusion millis with the

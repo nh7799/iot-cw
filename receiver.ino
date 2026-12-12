@@ -49,7 +49,6 @@ void loop() {
       Serial.println(timestamp + " | No intrusion");
     }
   } else {
-    
     // execute the below if a message is tranceived
     // set the led state to true
     ledState = true;
@@ -68,33 +67,32 @@ void loop() {
     // the program.
     if (extractedIntrusions < receivedIntrusions) {
       Serial.println("replay attack detected, aborting!!!");
+    } else {
+      receivedIntrusions++;
+
+      String timestamp = generateTimestamp();
+      Serial.print("\n\n");
+      // print the received message including cyphertext, plaintext etc.
+      Serial.println(timestamp + " | Intrusion packet received.");
+      Serial.println("\n========Encrypted message in HEX===========");
+      for (int i = 0; i < encryptedMessage.length(); i++) {
+        // print each encrypted char in HEX for the entire string
+        Serial.print((uint8_t)encryptedMessage[i], HEX);
+        // print a space between each hex digit
+        Serial.print(" ");
+      }
+      Serial.print("\n");
+      Serial.print(receivedMessage);
+      Serial.print("RSSI = ");
+      // print the RSSI
+      Serial.print(LoRa.packetRssi());
+      Serial.println(" dBm");
+      Serial.print("SNR = ");
+      // print the SNR
+      Serial.print(LoRa.packetSnr());
+      Serial.println(" dB");
+      Serial.print("=================\n\n");
     }
-    else{
-    receivedIntrusions++;
-    
-    String timestamp = generateTimestamp();
-    Serial.print("\n\n");
-    // print the received message including cyphertext, plaintext etc.
-    Serial.println(timestamp + " | Intrusion packet received.");
-    Serial.println("\n========Encrypted message in HEX===========");
-    for (int i = 0; i < encryptedMessage.length(); i++) {
-      // print each encrypted char in HEX for the entire string
-      Serial.print((uint8_t)encryptedMessage[i], HEX);
-      // print a space between each hex digit
-      Serial.print(" ");
-    }
-    Serial.print("\n");
-    Serial.print(receivedMessage);
-    Serial.print("RSSI = ");
-    // print the RSSI
-    Serial.print(LoRa.packetRssi());
-    Serial.println(" dBm");
-    Serial.print("SNR = ");
-    // print the SNR
-    Serial.print(LoRa.packetSnr());
-    Serial.println(" dB");
-    Serial.print("=================\n\n");
-  }
   }
   // repeatedly update the internal clock in the loop
   updateClock(now);
